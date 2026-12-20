@@ -59,6 +59,8 @@
     if (v) { if (open && !calm) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }
   }
   $('#work-list').addEventListener('click', e => { const row = e.target.closest('.w-row'); if (row) { toggle(row.parentElement); hidePreview(); } });
+  // the first project starts open so a quick skim still shows real detail
+  toggle($('#work-list .w-item'), true);
 
   // more builds
   const others = D.projects.filter(p => !p.featured);
@@ -177,7 +179,7 @@
   if (fine) {
     const cur = $('#cursor'); let cx = -100, cy = -100, x = -100, y = -100;
     document.body.classList.add('has-cursor');
-    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.w-row,canvas#sky-canvas')); }, { passive: true });
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.w-row')); }, { passive: true });
     document.addEventListener('pointerleave', () => cur.classList.remove('on'));
     (function loop() { cx += (x - cx) * .3; cy += (y - cy) * .3; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
   }
