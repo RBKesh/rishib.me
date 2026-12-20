@@ -320,5 +320,6 @@
     })();
   }
 
-  window.DEMOS = { pid, queue, scamshield, pipeline, matrix };
+  function stop() { if (active) { active.stop(); active = null; } }
+  window.DEMOS = { pid, queue, scamshield, pipeline, matrix, stop };
 })();

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishi Bhaskara · Résumé</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e5f3; font-family: Inter, Arial, sans-serif; color: #1a1530; font-size: 9.6pt; line-height: 1.32; }
+  .bar { position: sticky; top: 0; display: flex; gap: 10px; justify-content: center; padding: 12px; background: #120a24; }
+  .bar a, .bar button { font: 600 13px Inter; color: #fff; background: linear-gradient(120deg, #8b5cf6, #d946ef); border: 0; border-radius: 99px; padding: 9px 18px; cursor: pointer; text-decoration: none; }
+  .bar a { background: rgba(255,255,255,.1); }
+  .page { width: 8.5in; min-height: 11in; margin: 24px auto; background: #fff; padding: .45in .55in; box-shadow: 0 20px 60px -20px rgba(40,20,90,.35); }
+  h1 { font-size: 22pt; letter-spacing: -.02em; }
+  .contact { margin-top: 3px; color: #4a4466; font-size: 9.5pt; }
+  .contact a { color: #6d28d9; text-decoration: none; }
+  h2 { font-size: 10pt; letter-spacing: .14em; text-transform: uppercase; color: #6d28d9; border-bottom: 1.5px solid #ddd3fb; padding-bottom: 2px; margin: 9px 0 4px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .row b { font-weight: 600; }
+  .row span { color: #4a4466; white-space: nowrap; font-size: 9.5pt; }
+  .row b span { white-space: normal; }
+  .sub { color: #4a4466; font-style: italic; }
+  ul { margin: 2px 0 6px 16px; }
+  li { margin: 1px 0; }
+  .item { margin-bottom: 5px; }
+  .skills p { margin: 1px 0; } .skills b { font-weight: 600; }
+  @media print {
+    @page { size: letter; margin: 0; }
+    body { background: #fff; }
+    .bar { display: none; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media (max-width: 860px) { .page { width: auto; min-height: 0; margin: 12px; padding: 22px; } .row { flex-direction: column; gap: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><a href="./">← Back to site</a><button onclick="print()">Save as PDF / Print</button></div>
+<main class="page" id="cv"></main>
+<script src="js/data.js"></script>
+<script>
+const D = window.RISHI, e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const strip = u => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const proj = D.projects.filter(p => ['scamshield', 'taskqueue', 'devops', 'pelletizer'].includes(p.id));
+document.getElementById('cv').innerHTML = `
+  <h1>${e(D.name)}</h1>
+  <div class="contact">${e(D.location)} · <a href="mailto:${D.links.email}">${D.links.email}</a> · <a href="${D.links.site}">${strip(D.links.site)}</a> · <a href="${D.links.linkedin}">${strip(D.links.linkedin)}</a> · <a href="${D.links.github}">${strip(D.links.github)}</a></div>
+  <h2>Education</h2>
+  <div class="item"><div class="row"><b>${e(D.education.school)}</b><span>${e(D.education.location)}</span></div>
+  <div class="row"><span class="sub">${e(D.education.degree)}</span><span>${e(D.education.dates)}</span></div></div>
+  <h2>Experience</h2>
+  ${D.experience.map(x => `<div class="item"><div class="row"><b>${e(x.title)}, ${e(x.org)}</b><span>${e(x.dates)}</span></div><ul>${x.bullets.map(b => `<li>${e(b)}</li>`).join('')}</ul></div>`).join('')}
+  <h2>Projects</h2>
+  ${proj.map(p => `<div class="item"><div class="row"><b>${e(p.name)} <span class="sub" style="font-weight:400">| ${e(p.tech.join(', '))}</span></b><span>${e(p.dates)}</span></div><ul>${p.bullets.slice(0, 2).map(b => `<li>${e(b)}</li>`).join('')}</ul></div>`).join('')}
+  <h2>Leadership</h2>
+  ${D.leadership.map(x => `<div class="item"><div class="row"><b>${e(x.title)}, ${e(x.org)}</b><span>${e(x.dates)}</span></div><ul>${x.bullets.slice(0, 1).map(b => `<li>${e(b)}</li>`).join('')}</ul></div>`).join('')}
+  <h2>Skills</h2>
+  <div class="skills">${D.skills.map(s => `<p><b>${e(s.label)}:</b> ${e(s.items.join(', '))}</p>`).join('')}<p><b>Languages:</b> ${e(D.languages)}</p></div>`;
+</script>
+</body>
+</html>
