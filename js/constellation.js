@@ -23,8 +23,14 @@
   nodes.forEach(n => { if (n.type === 'skill') n.r = 4 + Math.min(6, n.deg * 1.3); });
   const nb = new Map(nodes.map(n => [n, new Set([n])]));
   links.forEach(l => { nb.get(l.a).add(l.b); nb.get(l.b).add(l.a); });
-  const COL = { me: ['#ffffff', '#f0abfc'], project: ['#f5d0fe', '#c084fc'], skill: ['#d6f1fe', '#7dd3fc'], role: ['#fef3c7', '#fbbf24'] };
-  const stars = Array.from({ length: 260 }, () => ({ x: Math.random() * 3000 - 1500, y: Math.random() * 3000 - 1500, z: [.15, .35, .6][(Math.random() * 3) | 0], r: Math.random() * 1.1 + .2, ph: Math.random() * 6 }));
+  // colours follow the page theme: [core, glow]
+  let COL, FG, DIM;
+  function refresh() {
+    const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+    FG = v('--fg'); DIM = v('--dim'); const acc = v('--acc');
+    COL = { me: [acc, acc], project: [FG, acc], skill: [DIM, DIM], role: [FG, FG] };
+  }
+  refresh();
 
   let cam = { x: 0, y: 0, k: 1 }, camT = { x: 0, y: 0, k: 1 }, hover = null, selected = null, filter = 'all', drag = null, last = null, moved = 0;
   const fitK = () => Math.max(.3, Math.min(1, Math.min(W, H) / (W < 700 ? 1000 : 820)));
@@ -66,38 +72,32 @@
     physics(now / 1000);
     cam.x += (camT.x - cam.x) * .08; cam.y += (camT.y - cam.y) * .08; cam.k += (camT.k - cam.k) * .08;
     ctx.clearRect(0, 0, W, H);
-    stars.forEach(s => {
-      const x = ((s.x - cam.x * s.z) % W + W * 1.5) % W, y = ((s.y - cam.y * s.z) % H + H * 1.5) % H;
-      ctx.globalAlpha = (.35 + .45 * Math.sin(time / 900 + s.ph)) * s.z * 1.6; ctx.fillStyle = '#e9e3ff';
-      ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
-    });
     const focus = hover || selected;
     links.forEach(({ a, b }, i) => {
       if (!visible(a) || !visible(b)) return;
       const on = focus && (a === focus || b === focus);
       const [x1, y1] = toS(a), [x2, y2] = toS(b), mx = (x1 + x2) / 2 + (y2 - y1) * .12, my = (y1 + y2) / 2 - (x2 - x1) * .12;
-      ctx.globalAlpha = on ? .9 : focus ? .05 : .22;
-      const g = ctx.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, COL[a.type][1]); g.addColorStop(1, COL[b.type][1]);
-      ctx.strokeStyle = g; ctx.lineWidth = on ? 1.8 : 1;
+      ctx.globalAlpha = on ? .9 : focus ? .06 : .28;
+      ctx.strokeStyle = on ? COL.me[1] : DIM; ctx.lineWidth = on ? 1.6 : 1;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
       if (on && !calm) {
         const t = ((time / 1100) + i * .13) % 1, u = 1 - t, px = u * u * x1 + 2 * u * t * mx + t * t * x2, py = u * u * y1 + 2 * u * t * my + t * t * y2;
-        ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.shadowColor = '#f0abfc'; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1; ctx.fillStyle = COL.me[1];
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, 6.283); ctx.fill();
       }
     });
     nodes.forEach(n => {
       if (!visible(n)) return;
       const [x, y] = toS(n), r = n.r * Math.sqrt(cam.k) * (n === hover ? 1.35 : 1), on = lit(n), pulse = calm ? 1 : 1 + .12 * Math.sin(time / 600 + n.x);
       ctx.globalAlpha = on ? 1 : .15;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4 * pulse); g.addColorStop(0, COL[n.type][1] + 'aa'); g.addColorStop(1, COL[n.type][1] + '00');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4 * pulse, 0, 6.283); ctx.fill();
-      ctx.fillStyle = COL[n.type][0]; ctx.beginPath(); ctx.arc(x, y, r * .55, 0, 6.283); ctx.fill();
-      if (n.type === 'project' || n.type === 'me') { ctx.strokeStyle = COL[n.type][1]; ctx.lineWidth = 1; ctx.globalAlpha *= .5; ctx.beginPath(); ctx.arc(x, y, r * 1.2 + 3 * Math.sin(time / 500 + n.y), 0, 6.283); ctx.stroke(); }
+      const hot = n === hover || n === selected;
+      ctx.fillStyle = hot ? COL.me[1] : COL[n.type][0]; ctx.beginPath(); ctx.arc(x, y, (n.type === 'skill' ? r * .7 : r * .6) * (hot ? 1.2 : 1), 0, 6.283); ctx.fill();
+      if (n.type === 'project' || n.type === 'me') { ctx.strokeStyle = COL[n.type][1]; ctx.lineWidth = 1.2; ctx.globalAlpha *= .6; ctx.beginPath(); ctx.arc(x, y, r * 1.05 + 2.5 * pulse * Math.sin(time / 500 + n.y), 0, 6.283); ctx.stroke(); }
+      if (n.type === 'role') { ctx.strokeStyle = FG; ctx.lineWidth = 1; ctx.globalAlpha = on ? .5 : .1; ctx.strokeRect(x - r, y - r, r * 2, r * 2); }
       const show = n.type !== 'skill' || cam.k > 1.05 || (focus && nb.get(focus).has(n)) || filter === 'skill';
       if (show) {
-        ctx.font = n.type === 'me' ? '700 17px "Space Grotesk", sans-serif' : n.type === 'skill' ? '500 11px "JetBrains Mono", monospace' : '600 13px Inter, sans-serif';
-        ctx.textAlign = 'center'; ctx.fillStyle = n.type === 'skill' ? '#cdeefd' : '#f3eeff';
+        ctx.font = n.type === 'me' ? '600 18px "Inter Tight", sans-serif' : n.type === 'skill' ? '400 11px "JetBrains Mono", monospace' : '600 13.5px "Inter Tight", sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = n.type === 'skill' ? DIM : FG;
         ctx.globalAlpha = on ? (n.type === 'skill' ? .9 : 1) : .12;
         ctx.fillText(n.label, x, y + r * 1.2 + (n.type === 'me' ? 24 : 16));
       }
@@ -150,5 +150,5 @@
   resize(); addEventListener('resize', resize);
   new IntersectionObserver(([en]) => { const was = running; running = en.isIntersecting; if (running && !was) requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(box);
 
-  window.Constellation = { setCalm(v) { calm = v; }, open: (id) => byId[id] && open(byId[id]) };
+  window.Constellation = { refresh, setCalm(v) { calm = v; }, open: (id) => byId[id] && open(byId[id]) };
 })();

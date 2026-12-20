@@ -1,113 +1,171 @@
 /* =========================================================
    rishib.me :: page logic
-   Content comes from js/data.js; this file only renders it
-   and wires up interactions.
+   Content comes from js/data.js; this file renders it and
+   wires up interactions.
    ========================================================= */
 (function () {
   const D = window.RISHI;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-  // OS 'reduce motion' only softens the site (see CSS); the footer toggle turns motion fully off.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let calm = localStorage.getItem('calm') === '1';
 
-  /* ---------- static content ---------- */
+  /* ---------- static bits ---------- */
   $('#year').textContent = new Date().getFullYear();
-  $('#kbd-hint').textContent = isMac ? '⌘ K' : 'Ctrl K';
+  $('#kbd-hint').textContent = isMac ? '⌘K' : 'Ctrl K';
   $('#mail-link').href = 'mailto:' + D.links.email;
   $('#li-link').href = D.links.linkedin;
   $('#gh-link').href = D.links.github;
+  $('#mega-email').textContent = D.links.email;
+  const clock = $('#clock');
+  const tick = () => { clock.textContent = 'London, ON · ' + new Date().toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Toronto' }) + ' ET'; };
+  tick(); setInterval(tick, 15000);
 
-  // facts strip: only things that are true and countable from data.js
-  const facts = [
-    [D.projects.length, 'projects featured here'],
-    [D.archive.length + '+', 'more builds on GitHub'],
-    [D.leadership.length, 'leadership roles at Western'],
-    ["'" + D.education.dates.slice(-2), 'BSc Computer Science, Western']
-  ];
-  $('#facts').innerHTML = facts.map(([b, s], i) => `<div class="glass fact reveal" style="--d:${i * .08}s"><b class="grad">${b}</b><span>${s}</span></div>`).join('');
-
-  // projects: the four featured ones each get a particle shape
-  const SHAPE = { scamshield: 'shield', taskqueue: 'streams', devops: 'pipeline', pelletizer: 'gear' };
+  /* ---------- work list ---------- */
   const DEMO_LABEL = { scamshield: 'Try the risk scorer', queue: 'Run the task queue', pipeline: 'Run the pipeline', pid: 'Tune the PID loop' };
-  const featured = D.projects.filter(p => SHAPE[p.id]);
-  $('#projects-mount').innerHTML = featured.map((p, i) => `
-    <section class="proj" id="p-${p.id}" data-shape="${SHAPE[p.id]}">
-      <article class="glass proj-card reveal">
-        <div class="proj-num"><span><b>0${i + 1}</b> / 0${featured.length}</span><span>${esc(p.dates)}</span></div>
-        <h3>${esc(p.name)}</h3>
-        <p class="lede">${esc(p.summary)}</p>
-        <h4>What I built</h4>
-        <ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-        ${p.media?.type === 'video' ? `<div class="proj-media"><video src="${p.media.src}" poster="${p.media.poster}" muted loop playsinline preload="none" aria-label="${esc(p.name)} running"></video></div>` : ''}
-        <div class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <div class="proj-actions">
-          ${p.demo ? `<button class="btn btn-solid btn-sm" type="button" data-demo="${p.demo}" data-title="${esc(p.name)}">▶ ${DEMO_LABEL[p.demo]}</button>` : ''}
-          ${p.repo ? `<a class="btn btn-ghost btn-sm" href="${p.repo}" target="_blank" rel="noopener">Source ↗</a>` : ''}
+  const featured = D.projects.filter(p => p.featured);
+  $('#work-count').textContent = String(featured.length).padStart(2, '0') + ' projects';
+  $('#work-list').innerHTML = featured.map((p, i) => `
+    <li class="w-item reveal" id="p-${p.id}" data-id="${p.id}">
+      <button class="w-row" type="button" aria-expanded="false" aria-controls="b-${p.id}">
+        <span class="w-num">0${i + 1}</span>
+        <span class="w-name">${esc(p.name)}</span>
+        <span class="w-sub dim">${esc(p.subtitle)}</span>
+        <span class="w-year dim">${esc((p.dates.match(/\d{4}/) || [''])[0])}</span>
+        <span class="w-arrow">+</span>
+      </button>
+      <div class="w-body" id="b-${p.id}"><div>
+        <div class="w-inner">
+          <span></span>
+          <div><p class="lede">${esc(p.summary)}</p><ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
+          <div class="w-side">
+            ${p.media?.type === 'video' ? `<div class="w-media"><video data-src="${p.media.src}" poster="${p.media.poster}" muted loop playsinline preload="none" aria-label="${esc(p.name)} running"></video></div>` : ''}
+            <div class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            <div class="w-actions">
+              ${p.demo ? `<button class="btn solid sm" type="button" data-demo="${p.demo}" data-title="${esc(p.name)}">▶ ${DEMO_LABEL[p.demo]}</button>` : ''}
+              ${p.repo ? `<a class="btn sm" href="${p.repo}" target="_blank" rel="noopener">Source ↗</a>` : ''}
+            </div>
+          </div>
         </div>
-      </article>
-    </section>`).join('');
+      </div></div>
+    </li>`).join('');
+
+  function toggle(item, force) {
+    const open = force ?? !item.classList.contains('open');
+    item.classList.toggle('open', open);
+    $('.w-row', item).setAttribute('aria-expanded', open);
+    const v = $('video', item);
+    if (v) { if (open && !calm) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }
+  }
+  $('#work-list').addEventListener('click', e => { const row = e.target.closest('.w-row'); if (row) { toggle(row.parentElement); hidePreview(); } });
 
   // more builds
-  const others = D.projects.filter(p => !SHAPE[p.id]);
-  const thumb = { mirror: 'images/smart-mirror.jpg' };
-  $('#more-grid').innerHTML = others.map((p, i) => `
-    <article class="glass mcard reveal" style="--d:${i * .06}s">
-      ${thumb[p.id] ? `<div class="thumb"><img src="${thumb[p.id]}" alt="${esc(p.name)}" loading="lazy"></div>` : ''}
-      <h3>${esc(p.name)}</h3><p>${esc(p.summary)}</p>
-      <div class="tags">${p.tech.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-      ${p.repo ? `<a class="more-link" href="${p.repo}" target="_blank" rel="noopener">Source ↗</a>` : ''}
-    </article>`).join('') + D.archive.map((a, i) => `
-    <a class="glass mcard mini reveal" style="--d:${(i % 3) * .06}s" href="${a.url}" target="_blank" rel="noopener">
-      <h3>${esc(a.name)} ↗</h3><p>${esc(a.desc)}</p>
-    </a>`).join('');
+  const others = D.projects.filter(p => !p.featured);
+  $('#more-grid').innerHTML = [...others.map(p => ({ name: p.name, desc: p.summary, url: p.repo })), ...D.archive.map(a => ({ name: a.name, desc: a.desc, url: a.url }))]
+    .map((m, i) => `<${m.url ? `a href="${m.url}" target="_blank" rel="noopener"` : 'div'} class="mini reveal" style="--d:${(i % 4) * .05}s"><h3>${esc(m.name)}${m.url ? '<span>↗</span>' : ''}</h3><p>${esc(m.desc)}</p></${m.url ? 'a' : 'div'}>`).join('');
 
-  // timeline
+  /* ---------- floating preview on hover (desktop only) ---------- */
+  const prev = document.createElement('div'); prev.className = 'preview'; prev.innerHTML = '<canvas></canvas>'; document.body.appendChild(prev);
+  const pc = $('canvas', prev), pctx = pc.getContext('2d'); let pId = null, pRaf = 0, px = 0, py = 0, tx = 0, ty = 0;
+  pc.width = 560; pc.height = 420;
+  const ACC = () => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
+  const VIS = {
+    scamshield(t, c, a) { // radar sweep over a shield
+      c.translate(280, 210); c.strokeStyle = a; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(0, -120); c.lineTo(100, -80); c.quadraticCurveTo(100, 60, 0, 120); c.quadraticCurveTo(-100, 60, -100, -80); c.closePath(); c.stroke();
+      c.save(); c.clip(); c.rotate(t * 1.6); const g = c.createLinearGradient(0, 0, 140, 0); g.addColorStop(0, a + '00'); g.addColorStop(1, a + 'aa'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 160, -.5, 0); c.fill(); c.restore();
+      c.fillStyle = '#fff'; c.font = '600 44px Inter Tight, sans-serif'; c.textAlign = 'center'; c.fillText(String(Math.round(50 + 40 * Math.sin(t * .9))), 0, 16);
+    },
+    taskqueue(t, c, a) { // jobs flowing through lanes
+      for (let l = 0; l < 5; l++) { const y = 90 + l * 60; c.strokeStyle = '#ffffff22'; c.beginPath(); c.moveTo(40, y); c.lineTo(520, y); c.stroke();
+        for (let j = 0; j < 4; j++) { const x = 40 + ((t * (70 + l * 18) + j * 130 + l * 50) % 480); c.fillStyle = (j + l) % 5 ? '#fff' : a; c.fillRect(x, y - 9, 40, 18); } }
+    },
+    devops(t, c, a) { // pipeline stages lighting up in sequence
+      const n = 4, s = (t * .9) % (n + 1);
+      for (let i = 0; i < n; i++) { const x = 70 + i * 120; c.strokeStyle = '#ffffff55'; c.lineWidth = 2; if (i) { c.beginPath(); c.moveTo(x - 50, 210); c.lineTo(x, 210); c.stroke(); }
+        c.fillStyle = s > i + 1 ? a : s > i ? a + '66' : '#ffffff14'; c.fillRect(x, 170, 80, 80); c.strokeRect(x, 170, 80, 80);
+        c.fillStyle = '#fff'; c.font = '500 14px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText(['lint', 'test', 'build', 'ship'][i], x + 40, 280); }
+    },
+    pelletizer(t, c, a) { // gear + temperature line settling to setpoint
+      c.save(); c.translate(150, 210); c.rotate(t * .8); c.fillStyle = a; c.beginPath();
+      for (let i = 0; i < 24; i++) c.arc(0, 0, i % 2 ? 60 : 78, i / 24 * 6.283, (i + 1) / 24 * 6.283); c.closePath(); c.fill();
+      c.fillStyle = '#111'; c.beginPath(); c.arc(0, 0, 26, 0, 6.283); c.fill(); c.restore();
+      c.strokeStyle = '#ffffff44'; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(270, 150); c.lineTo(520, 150); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath();
+      for (let x = 0; x <= 250; x += 4) { const k = x / 250 * 6, y = 290 - 140 * (1 - Math.exp(-k * .9) * Math.cos(k * 2.2)) + Math.sin(x * .1 + t * 4) * 2; x ? c.lineTo(270 + x, y) : c.moveTo(270, y); } c.stroke();
+    }
+  };
+  function drawPrev(now) {
+    px += (tx - px) * .16; py += (ty - py) * .16; prev.style.left = px + 'px'; prev.style.top = py + 'px';
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.fillStyle = '#111'; pctx.fillRect(0, 0, 560, 420);
+    pctx.save(); VIS[pId]?.(now / 1000, pctx, ACC()); pctx.restore();
+    pRaf = requestAnimationFrame(drawPrev);
+  }
+  function hidePreview() { prev.classList.remove('on'); cancelAnimationFrame(pRaf); pId = null; }
+  if (fine) {
+    $('#work-list').addEventListener('pointermove', e => {
+      const item = e.target.closest('.w-item'), onRow = e.target.closest('.w-row');
+      if (!item || !onRow || item.classList.contains('open') || calm) { hidePreview(); return; }
+      tx = e.clientX + 170; ty = e.clientY;
+      if (pId !== item.dataset.id) { if (!pId) { px = tx; py = ty; } pId = item.dataset.id; prev.classList.add('on'); cancelAnimationFrame(pRaf); pRaf = requestAnimationFrame(drawPrev); }
+    });
+    $('#work-list').addEventListener('pointerleave', hidePreview);
+  }
+
+  /* ---------- about ---------- */
+  const facts = [
+    [D.projects.length, 'projects featured'],
+    [D.archive.length + '<i>+</i>', 'more builds on GitHub'],
+    [D.leadership.length, 'leadership roles at Western'],
+    ["'" + D.education.dates.slice(-2), 'BSc Computer Science']
+  ];
+  $('#facts').innerHTML = facts.map(([b, s], i) => `<div class="reveal" style="--d:${i * .06}s"><dt>${b}</dt><dd>${s}</dd></div>`).join('');
+  const st = $('#statement'), HL = /^(first|principles:|multi-agent|AI,|distributed|backends|firmware|real|machines\.)$/i;
+  st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w${HL.test(w) ? ' hl' : ''}">${esc(w)}</span>`).join(' ');
+  const words = $$('.w', st);
+
+  /* ---------- experience ---------- */
   const roles = [...D.experience.map(e => ({ ...e, kind: 'Work' })), ...D.leadership.map(l => ({ ...l, kind: 'Leadership' })),
     { org: D.education.school, title: D.education.degree, dates: D.education.dates, bullets: [D.education.extra], kind: 'Education' }];
   $('#timeline').innerHTML = roles.map((r, i) => `
-    <article class="glass tl reveal" style="--d:${i * .05}s">
-      <div><div class="when">${esc(r.dates)}</div><span class="badge">${r.kind}</span></div>
-      <div><h3>${esc(r.title)}</h3><div class="org">${esc(r.org)}${r.location ? ' · ' + esc(r.location) : ''}</div>
-      <ul>${r.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
+    <article class="row reveal">
+      <span class="mono dim">0${i + 1}</span>
+      <div><h3>${esc(r.title)}</h3><div class="org">${esc(r.org)}</div></div>
+      <ul>${r.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+      <div class="when mono dim">${esc(r.dates)}<br>${r.kind}</div>
     </article>`).join('');
 
-  /* ---------- statement: words light up as you scroll ---------- */
-  const st = $('#statement'), HL = /^(first|principles|multi-agent|AI,|distributed|backends|firmware|real|machines\.)/i;
-  st.innerHTML = st.textContent.split(/\s+/).map(w => `<span class="w${HL.test(w) ? ' hl' : ''}">${esc(w)}</span>`).join(' ');
-  const words = $$('.w', st);
+  /* ---------- skills (plain list under the map, also good for scanning) ---------- */
+  $('#skill-list').innerHTML = D.skills.map(s => `<div class="reveal"><h4>${esc(s.label)}</h4><p>${s.items.map(esc).join(' · ')}</p></div>`).join('');
 
   /* ---------- rotator ---------- */
   const rot = $('#rot'), phrases = ['backend systems', 'multi-agent AI', 'real-time dashboards', 'embedded firmware', 'distributed queues'];
-  let pi = 0;
+  let pi = 0, rotating = false;
   async function rotate() {
-    if (calm) return;
+    if (calm || rotating) return; rotating = true;
     const next = phrases[++pi % phrases.length];
-    for (let s = rot.textContent; s.length; s = s.slice(0, -1)) { rot.textContent = s; await new Promise(r => setTimeout(r, 28)); }
+    for (let s = rot.textContent; s.length; s = s.slice(0, -1)) { rot.textContent = s; await new Promise(r => setTimeout(r, 26)); }
     for (let i = 1; i <= next.length; i++) { rot.textContent = next.slice(0, i); await new Promise(r => setTimeout(r, 55)); }
-    setTimeout(rotate, 2200);
+    rotating = false; setTimeout(rotate, 2400);
   }
-  setTimeout(rotate, 2600);
+  setTimeout(rotate, 2800);
 
   /* ---------- reveals ---------- */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1, rootMargin: '0px 0px -5% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
-  // autoplay project videos only while visible
-  const vio = new IntersectionObserver(es => es.forEach(e => { if (calm) return; e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: .4 });
-  $$('video').forEach(v => vio.observe(v));
 
-  /* ---------- scroll: progress, nav, active link, statement ---------- */
-  const nav = $('#nav'), bar = $('#progress'), links = $$('.nav-links a');
-  const secs = links.map(a => $(a.getAttribute('href')));
+  /* ---------- scroll ---------- */
+  const nav = $('#nav'), links = $$('.nav-links a'), secs = links.map(a => $(a.getAttribute('href')));
   let lastY = 0, ticking = false;
   function onScroll() {
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.width = (y / max * 100) + '%';
-    nav.classList.toggle('hide', y > lastY && y > 300);
+    const y = scrollY;
+    nav.classList.toggle('scrolled', y > 20);
+    nav.classList.toggle('hide', y > lastY && y > 400);
     lastY = y;
-    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .45) cur = i; });
+    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
-    const r = st.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+    const r = st.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .3)));
     const n = calm ? words.length : Math.round(p * words.length);
     words.forEach((w, i) => w.classList.toggle('lit', i < n));
     ticking = false;
@@ -115,22 +173,28 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
-  /* ---------- magnetic buttons + card glow ---------- */
-  if (matchMedia('(hover: hover)').matches) {
-    document.addEventListener('pointermove', e => {
-      const m = e.target.closest('.magnetic');
-      $$('.magnetic').forEach(b => { if (b !== m) b.style.transform = ''; });
-      if (m && !calm) { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`; }
-      const c = e.target.closest('.mcard');
-      if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); }
-    }, { passive: true });
+  /* ---------- custom cursor ---------- */
+  if (fine) {
+    const cur = $('#cursor'); let cx = -100, cy = -100, x = -100, y = -100;
+    document.body.classList.add('has-cursor');
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.w-row,canvas#sky-canvas')); }, { passive: true });
+    document.addEventListener('pointerleave', () => cur.classList.remove('on'));
+    (function loop() { cx += (x - cx) * .3; cy += (y - cy) * .3; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
   }
 
   /* ---------- toast + copy email ---------- */
   const toastEl = $('#toast'); let tt;
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2200); }
-  async function copyEmail() { try { await navigator.clipboard.writeText(D.links.email); toast('Email copied: ' + D.links.email); } catch (e) { location.href = 'mailto:' + D.links.email; } }
+  async function copyEmail() { try { await navigator.clipboard.writeText(D.links.email); toast('Copied ' + D.links.email); } catch (e) { location.href = 'mailto:' + D.links.email; } }
   $$('[data-copy-email]').forEach(b => b.addEventListener('click', copyEmail));
+
+  /* ---------- theme ---------- */
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t; localStorage.setItem('theme', t);
+    $('meta[name=theme-color]').content = t === 'dark' ? '#0d0d0c' : '#f5f3ee';
+    window.Field?.refresh(); window.Constellation?.refresh?.();
+  }
+  $('#theme-btn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 
   /* ---------- demo modal ---------- */
   const modal = $('#modal'), mBody = $('#modal-body'); let lastFocus;
@@ -148,20 +212,21 @@
 
   /* ---------- command palette ---------- */
   const pal = $('#palette'), pIn = $('#palette-input'), pList = $('#palette-list');
-  const go = (sel) => () => $(sel)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  const go = (sel, then) => () => { $(sel)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); then?.(); };
   const CMDS = [
-    ...featured.map(p => ({ ic: '◆', label: p.name, hint: 'project', run: go('#p-' + p.id) })),
+    ...featured.map(p => ({ ic: '→', label: p.name, hint: 'project', run: go('#p-' + p.id, () => toggle($('#p-' + p.id), true)) })),
     ...featured.filter(p => p.demo).map(p => ({ ic: '▶', label: DEMO_LABEL[p.demo], hint: 'live demo', run: () => openDemo(p.demo, p.name) })),
     { ic: '#', label: 'About', hint: 'section', run: go('#about') },
-    { ic: '#', label: 'Experience & leadership', hint: 'section', run: go('#experience') },
-    { ic: '✦', label: 'Skills map', hint: 'section', run: go('#skills') },
+    { ic: '#', label: 'Experience', hint: 'section', run: go('#experience') },
+    { ic: '#', label: 'Skills map', hint: 'section', run: go('#skills') },
     { ic: '#', label: 'Live GitHub activity', hint: 'section', run: go('#github') },
     { ic: '#', label: 'Contact', hint: 'section', run: go('#contact') },
-    { ic: '📄', label: 'Open résumé', hint: 'pdf-ready', run: () => open('resume.html', '_blank') },
+    { ic: '↗', label: 'Open résumé', hint: 'printable', run: () => open('resume.html', '_blank') },
     { ic: '@', label: 'Copy email address', hint: 'action', run: copyEmail },
     { ic: '↗', label: 'GitHub profile', hint: 'link', run: () => open(D.links.github, '_blank') },
     { ic: '↗', label: 'LinkedIn', hint: 'link', run: () => open(D.links.linkedin, '_blank') },
-    { ic: '◐', label: 'Toggle reduced motion', hint: 'setting', run: () => setCalm(!calm) }
+    { ic: '◐', label: 'Toggle dark mode', hint: 'setting', run: () => $('#theme-btn').click() },
+    { ic: '◌', label: 'Toggle reduced motion', hint: 'setting', run: () => setCalm(!calm) }
   ];
   let sel = 0, shown = CMDS;
   function renderPal() {
@@ -194,16 +259,12 @@
   function setCalm(v) {
     calm = v; localStorage.setItem('calm', v ? '1' : '0'); document.body.classList.toggle('calm', v);
     mBtn.textContent = v ? 'Turn motion on' : 'Reduce motion';
-    window.Particles?.setCalm(v); window.Constellation?.setCalm(v);
-    if (v) $$('video').forEach(x => x.pause()); else setTimeout(rotate, 500);
+    window.Field?.setCalm(v); window.Constellation?.setCalm(v);
+    if (v) { $$('video').forEach(x => x.pause()); hidePreview(); } else setTimeout(rotate, 500);
     onScroll(); toast(v ? 'Motion reduced' : 'Motion on');
   }
   mBtn.onclick = () => setCalm(!calm);
-  if (calm) { document.body.classList.add('calm'); mBtn.textContent = 'Turn motion on'; }
+  if (calm) { document.body.classList.add('calm'); mBtn.textContent = 'Turn motion on'; window.Field?.setCalm(true); window.Constellation?.setCalm(true); }
 
-  /* ---------- go ---------- */
-  window.Particles.start();
-  if (calm) window.Particles.setCalm(true), window.Constellation?.setCalm(true);
-  // hero copy reveals immediately
-  requestAnimationFrame(() => $$('.hero .reveal').forEach(el => el.classList.add('in')));
+  setTimeout(() => document.body.classList.add('loaded'), 80);
 })();

@@ -5,8 +5,10 @@
    ========================================================= */
 (function () {
   const USER = 'RBKesh', API = 'https://api.github.com';
-  const LANG = { Python: '#a78bfa', JavaScript: '#f0abfc', TypeScript: '#7dd3fc', Java: '#fbbf24', 'C++': '#f472b6', HTML: '#c4b5fd', CSS: '#818cf8', Jupyter: '#fb923c', 'Jupyter Notebook': '#fb923c', Shell: '#34d399', R: '#60a5fa' };
-  const col = (l) => LANG[l] || '#9a8fc2';
+  // orange for the top language, then fading neutrals: keeps the palette to one accent
+  const SHADES = ['var(--acc)', 'var(--fg)', 'color-mix(in srgb, var(--fg) 55%, transparent)', 'color-mix(in srgb, var(--fg) 32%, transparent)', 'color-mix(in srgb, var(--fg) 18%, transparent)', 'var(--line)'];
+  const rank = {};
+  const col = (l) => SHADES[rank[l] ?? 5];
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ago = (d) => {
     const s = (Date.now() - new Date(d)) / 1000;
@@ -29,7 +31,7 @@
 
   function renderRepos(list) {
     reposEl.innerHTML = list.map(r => `
-      <a class="glass repo" href="${esc(r.html_url)}" target="_blank" rel="noopener">
+      <a class="repo" href="${esc(r.html_url)}" target="_blank" rel="noopener">
         <div class="name">${esc(r.name)}<span>↗</span></div>
         <p>${esc(r.description || 'No description yet.')}</p>
         <div class="meta">${r.language ? `<span><i class="ldot" style="background:${col(r.language)}"></i>${esc(r.language)}</span>` : ''}${r.stargazers_count ? `<span>★ ${r.stargazers_count}</span>` : ''}<span>${r.pushed_at ? 'updated ' + ago(r.pushed_at) : ''}</span></div>
@@ -39,6 +41,7 @@
     const count = {}; repos.forEach(r => { if (r.language) count[r.language] = (count[r.language] || 0) + 1; });
     const tot = Object.values(count).reduce((a, b) => a + b, 0) || 1;
     const rows = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    rows.forEach(([l], i) => { rank[l] = i; });
     barEl.innerHTML = rows.map(([l, n]) => `<i style="flex-grow:${n};background:${col(l)}" title="${esc(l)}"></i>`).join('');
     legEl.innerHTML = rows.map(([l, n]) => `<span><i class="ldot" style="background:${col(l)}"></i>${esc(l)} <span class="dim">${Math.round(n / tot * 100)}%</span></span>`).join('');
   }
@@ -53,7 +56,7 @@
     let repos;
     try {
       repos = (await get(`/users/${USER}/repos?sort=pushed&per_page=100`)).filter(r => !r.fork && r.name.toLowerCase() !== USER.toLowerCase());
-      renderRepos(repos.slice(0, 6)); renderLangs(repos);
+      renderLangs(repos); renderRepos(repos.slice(0, 6));
     } catch (e) { fallback(); return; }
     try {
       // latest commits from the 3 most recently pushed repos (4 API calls total, cached)

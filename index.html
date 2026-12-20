@@ -1,122 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Rishi Bhaskara · Software Engineer in the making</title>
+  <title>Rishi Bhaskara · Software Engineer</title>
   <meta name="description" content="Rishi Bhaskara: Computer Science student at Western University building multi-agent AI, distributed backends, real-time dashboards and embedded systems. Open to internships.">
-  <meta name="theme-color" content="#05020c">
+  <meta name="theme-color" content="#f5f3ee">
   <meta property="og:title" content="Rishi Bhaskara · rishib.me">
   <meta property="og:description" content="CS @ Western. Multi-agent AI, distributed systems, real-time dashboards and embedded firmware, with live demos.">
   <meta property="og:url" content="https://rishib.me">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f0abfc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2305020c'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='url(%23g)'%3ERB%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ccircle cx='44' cy='44' r='7' fill='%23ff5a1f'/%3E%3Ctext x='12' y='42' font-family='Arial' font-size='26' font-weight='700' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E">
+  <script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <canvas id="particles" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a class="brand" href="#top" aria-label="Back to top"><span>RB</span></a>
+    <a class="brand" href="#top">Rishi Bhaskara<i>.</i></a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#github">GitHub</a><a href="#contact">Contact</a>
+      <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
     </nav>
     <div class="nav-actions">
-      <button class="kbd-btn" id="palette-btn" type="button" aria-label="Open command palette"><span>Search</span><kbd id="kbd-hint">Ctrl K</kbd></button>
-      <a class="btn btn-solid btn-sm" href="resume.html" target="_blank" rel="noopener">Résumé</a>
+      <button class="chip" id="palette-btn" type="button" aria-label="Open command palette"><kbd id="kbd-hint">Ctrl K</kbd></button>
+      <button class="chip icon" id="theme-btn" type="button" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+      <a class="chip solid" href="resume.html" target="_blank" rel="noopener">Résumé</a>
     </div>
   </header>
 
   <main id="top">
     <!-- ============ HERO ============ -->
-    <section class="hero" data-shape="name" id="hero">
-      <div class="hero-copy">
-        <p class="eyebrow reveal"><span class="pulse"></span>Open to internships · CS @ Western University</p>
-        <h1 class="sr-only">Rishi Bhaskara</h1>
-        <p class="hero-lead reveal" style="--d:.1s">I build <span class="rot" id="rot">backend systems</span><br class="br-sm"> that hold up in the real world.</p>
-        <div class="hero-cta reveal" style="--d:.2s">
-          <a class="btn btn-solid magnetic" href="#work">See my work</a>
-          <a class="btn btn-ghost magnetic" href="resume.html" target="_blank" rel="noopener">Résumé ↗</a>
-          <button class="btn btn-ghost magnetic" type="button" data-copy-email>Copy email</button>
+    <section class="hero" id="hero">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="hero-top">
+        <p class="mono"><span class="dot live"></span>Available for internships</p>
+        <p class="mono right"><span id="clock">London, ON</span></p>
+      </div>
+      <h1 class="hero-name" aria-label="Rishi Bhaskara">
+        <span class="line"><span class="word">Rishi</span></span>
+        <span class="line"><span class="word">Bhaskara<i>.</i></span></span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-lead">Computer Science at Western University.<br>I build <span class="rot" id="rot">backend systems</span> that hold up in the real world.</p>
+        <div class="hero-cta">
+          <a class="btn solid" href="#work">Selected work <span>↓</span></a>
+          <button class="btn" type="button" data-copy-email>Copy email</button>
         </div>
       </div>
-      <a class="scroll-cue" href="#about" aria-label="Scroll to about"><i></i></a>
-    </section>
-
-    <!-- ============ ABOUT ============ -->
-    <section class="about" data-shape="field" id="about">
-      <p class="kicker reveal">About</p>
-      <p class="statement" id="statement">I came to computer science through engineering, so I build from first principles: understand the system, ship the smallest thing that works, then refine it until it's solid. Lately that means multi-agent AI, distributed backends and firmware that controls real machines.</p>
-      <div class="facts" id="facts"></div>
     </section>
 
     <!-- ============ WORK ============ -->
-    <div id="work" class="work-anchor"></div>
-    <div id="projects-mount"></div>
+    <section class="sec" id="work">
+      <div class="sec-head"><span class="mono">(01)</span><h2>Selected work</h2><span class="mono dim" id="work-count"></span></div>
+      <ol class="work" id="work-list"></ol>
+      <p class="mono dim more-label">More builds</p>
+      <div class="mini-grid" id="more-grid"></div>
+    </section>
 
-    <!-- ============ MORE ============ -->
-    <section class="more" data-shape="field" id="more">
-      <p class="kicker reveal">More builds</p>
-      <h2 class="h2 reveal">Smaller things, <span class="grad">same care.</span></h2>
-      <div class="more-grid" id="more-grid"></div>
+    <!-- ============ ABOUT ============ -->
+    <section class="sec" id="about">
+      <div class="sec-head"><span class="mono">(02)</span><h2>About</h2></div>
+      <div class="about-grid">
+        <p class="statement" id="statement">I came to computer science through engineering, so I build from first principles: understand the system, ship the smallest thing that works, then refine it until it's solid. Lately that means multi-agent AI, distributed backends and firmware that controls real machines.</p>
+        <dl class="facts" id="facts"></dl>
+      </div>
     </section>
 
     <!-- ============ EXPERIENCE ============ -->
-    <section class="exp" data-shape="field" id="experience">
-      <p class="kicker reveal">Experience & leadership</p>
-      <h2 class="h2 reveal">Where I've <span class="grad">shown up.</span></h2>
-      <div class="timeline" id="timeline"></div>
+    <section class="sec" id="experience">
+      <div class="sec-head"><span class="mono">(03)</span><h2>Experience</h2></div>
+      <div class="rows" id="timeline"></div>
     </section>
 
     <!-- ============ SKILLS MAP ============ -->
-    <section class="skills" data-shape="hide" id="skills">
-      <div class="skills-head">
-        <p class="kicker reveal">Skills map</p>
-        <h2 class="h2 reveal">How it all <span class="grad">connects.</span></h2>
-        <p class="sub reveal">Every star is real: projects, roles and the tools they used. Hover a skill to light up where I've used it, drag to explore, click to open.</p>
-      </div>
-      <div class="sky reveal" id="sky">
+    <section class="sec" id="skills">
+      <div class="sec-head"><span class="mono">(04)</span><h2>Skills map</h2><span class="mono dim hide-sm">hover a skill · drag · click</span></div>
+      <div class="sky" id="sky">
         <canvas id="sky-canvas" aria-label="Interactive map of skills and projects"></canvas>
         <div class="sky-filters" id="sky-filters">
-          <button class="on" data-f="all" type="button">Everything</button><button data-f="project" type="button">Projects</button><button data-f="skill" type="button">Skills</button><button data-f="role" type="button">Roles</button>
+          <button class="on" data-f="all" type="button">All</button><button data-f="project" type="button">Projects</button><button data-f="skill" type="button">Skills</button><button data-f="role" type="button">Roles</button>
         </div>
         <div class="sky-zoom"><button type="button" data-z="1.2" aria-label="Zoom in">+</button><button type="button" data-z="0.83" aria-label="Zoom out">−</button></div>
         <aside class="sky-panel" id="sky-panel"><button class="x" type="button" aria-label="Close">×</button><div id="sky-body"></div></aside>
-        <div class="sky-list" id="sky-list"></div>
       </div>
+      <div class="skill-list" id="skill-list"></div>
     </section>
 
     <!-- ============ GITHUB ============ -->
-    <section class="gh" data-shape="field" id="github">
-      <p class="kicker reveal"><span class="pulse"></span>Live from GitHub</p>
-      <h2 class="h2 reveal">What I'm <span class="grad">shipping now.</span></h2>
-      <p class="sub reveal">Pulled straight from <a href="https://github.com/RBKesh" target="_blank" rel="noopener">github.com/RBKesh</a> each time this page loads.</p>
+    <section class="sec" id="github">
+      <div class="sec-head"><span class="mono">(05)</span><h2>Now shipping</h2><span class="mono dim"><span class="dot live"></span>live from <a href="https://github.com/RBKesh" target="_blank" rel="noopener">GitHub</a></span></div>
       <div class="gh-grid">
         <div class="gh-repos" id="gh-repos"></div>
         <aside class="gh-side">
-          <div class="glass gh-card"><h3>Languages</h3><div class="lang-bar" id="lang-bar"></div><div class="lang-legend" id="lang-legend"></div></div>
-          <div class="glass gh-card"><h3>Recent commits</h3><ul class="feed" id="gh-feed"><li class="dim">Loading…</li></ul></div>
+          <div class="gh-card"><h3 class="mono dim">Languages</h3><div class="lang-bar" id="lang-bar"></div><div class="lang-legend" id="lang-legend"></div></div>
+          <div class="gh-card"><h3 class="mono dim">Recent commits</h3><ul class="feed" id="gh-feed"><li class="dim">Loading…</li></ul></div>
         </aside>
       </div>
     </section>
 
     <!-- ============ CONTACT ============ -->
-    <section class="contact" data-shape="sphere" id="contact">
-      <p class="kicker reveal">Contact</p>
-      <h2 class="mega reveal">Let's build<br><span class="grad">something.</span></h2>
-      <p class="sub reveal">I'm looking for software, backend, data and AI/ML internships. I reply fast.</p>
-      <div class="hero-cta reveal center">
-        <a class="btn btn-solid magnetic" id="mail-link" href="#">Email me</a>
-        <a class="btn btn-ghost magnetic" id="li-link" href="#" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn btn-ghost magnetic" id="gh-link" href="#" target="_blank" rel="noopener">GitHub</a>
+    <section class="contact" id="contact">
+      <div class="sec-head"><span class="mono">(06)</span><h2>Contact</h2></div>
+      <p class="mono dim">Open to software, backend, data and AI/ML internships.</p>
+      <button class="mega" type="button" data-copy-email><span class="mega-a">Let's talk</span><span class="mega-b" id="mega-email"></span><i>↗</i></button>
+      <div class="contact-links">
+        <a id="mail-link" href="#">Email</a><a id="li-link" href="#" target="_blank" rel="noopener">LinkedIn</a><a id="gh-link" href="#" target="_blank" rel="noopener">GitHub</a><a href="resume.html" target="_blank" rel="noopener">Résumé</a>
       </div>
-      <footer class="foot">© <span id="year"></span> Rishi Bhaskara · Built by hand with vanilla JS and canvas, no frameworks. <button type="button" class="linkish" id="motion-toggle">Reduce motion</button></footer>
+      <footer class="foot mono dim"><span>© <span id="year"></span> Rishi Bhaskara</span><span>Hand-built, no frameworks</span><button type="button" class="linkish" id="motion-toggle">Reduce motion</button></footer>
     </section>
   </main>
 
@@ -124,7 +119,7 @@
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div class="modal-card">
       <button class="x" type="button" id="modal-x" aria-label="Close">×</button>
-      <p class="kicker" id="modal-kicker">Live demo</p>
+      <p class="mono acc">Live demo</p>
       <h3 id="modal-title"></h3>
       <div id="modal-body"></div>
     </div>
@@ -140,12 +135,11 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
-
   <noscript><div class="noscript"><h1>Rishi Bhaskara</h1><p>CS @ Western University. <a href="resume.html">Résumé</a> · <a href="https://github.com/RBKesh">GitHub</a> · <a href="mailto:rbkesh@hotmail.com">Email</a></p></div></noscript>
 
   <script src="js/data.js"></script>
   <script src="js/demos.js"></script>
-  <script src="js/particles.js"></script>
+  <script src="js/field.js"></script>
   <script src="js/constellation.js"></script>
   <script src="js/github.js"></script>
   <script src="js/site.js"></script>
