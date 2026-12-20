@@ -1,49 +1,60 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="phosphor">
+<html lang="en" data-theme="violet">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Rishi Bhaskara · rishib.me</title>
   <meta name="description" content="Rishi Bhaskara: Computer Science student at Western University building multi-agent AI, distributed backends, real-time dashboards and embedded systems. Explore the portfolio through an interactive terminal.">
-  <meta name="theme-color" content="#07090b">
+  <meta name="theme-color" content="#07040f">
   <meta property="og:title" content="Rishi Bhaskara · RISHI-OS">
   <meta property="og:description" content="An interactive terminal portfolio. Type commands, unlock modules, run live project demos.">
   <meta property="og:url" content="https://rishib.me">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307090b'/%3E%3Ctext x='10' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%237cffb2'%3E&gt;_%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f0abfc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2307040f'/%3E%3Ctext x='11' y='43' font-family='monospace' font-size='30' font-weight='700' fill='url(%23g)'%3E&gt;_%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="crt" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs>
+  </svg>
 
   <!-- ============ BOOT ============ -->
-  <section id="boot" class="boot" aria-label="Boot sequence">
-    <pre id="boot-log" class="boot-log"></pre>
-    <div class="boot-choice" id="boot-choice" hidden>
-      <p class="boot-q">How do you want to explore?</p>
-      <div class="boot-buttons">
-        <button class="btn btn-solid" id="boot-terminal" type="button">&gt;_ Enter the terminal <kbd>Enter</kbd></button>
-        <button class="btn btn-ghost" id="boot-gui" type="button">Recruiter mode (no typing) <kbd>R</kbd></button>
+  <section id="boot" class="boot" aria-label="Intro">
+    <div class="boot-inner">
+      <div class="boot-tag">rishi-os · v3.0</div>
+      <h1 class="boot-name"><span class="grad" id="boot-name"></span></h1>
+      <p class="boot-sub"><span id="boot-sub"></span><span class="caret"></span></p>
+      <div class="boot-load" id="boot-load">
+        <div class="boot-bar"><i id="boot-bar"></i></div>
+        <div class="boot-status" id="boot-status"></div>
+      </div>
+      <div class="boot-choice" id="boot-choice" hidden>
+        <div class="boot-buttons">
+          <button class="btn btn-solid" id="boot-terminal" type="button">&gt;_ Enter the terminal <kbd>Enter</kbd></button>
+          <button class="btn btn-ghost" id="boot-gui" type="button">Recruiter mode · no typing <kbd>R</kbd></button>
+        </div>
       </div>
     </div>
-    <button class="boot-skip" id="boot-skip" type="button">skip ›</button>
+    <button class="boot-skip" id="boot-skip" type="button">skip →</button>
   </section>
 
   <!-- ============ DESKTOP / TERMINAL ============ -->
   <div id="desktop" class="desktop" hidden>
-    <header class="statusbar">
+    <header class="statusbar glass">
       <div class="sb-left">
-        <span class="sb-logo">RISHI-OS</span>
-        <span class="sb-dim sb-hide-sm">v2.6 · tty1</span>
+        <span class="sb-logo grad">RISHI-OS</span>
       </div>
       <div class="sb-progress" title="Portfolio modules unlocked">
-        <span class="sb-dim">access</span>
-        <div class="meter"><div class="meter-fill" id="meter-fill"></div></div>
-        <span id="meter-text">0/0</span>
+        <svg class="ring" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" id="ring-fg" cx="14" cy="14" r="11"/></svg>
+        <span class="sb-prog-text"><b id="meter-text">0/12</b><span class="sb-hide-sm"> modules unlocked</span></span>
       </div>
       <div class="sb-right">
         <button class="sb-btn sb-hide-sm" id="theme-btn" type="button" title="Cycle colour theme">theme</button>
@@ -53,18 +64,18 @@
     </header>
 
     <main class="workspace">
-      <section class="term" id="term" aria-label="Interactive terminal">
+      <section class="term glass" id="term" aria-label="Interactive terminal">
         <div class="term-bar">
           <span class="dots"><i></i><i></i><i></i></span>
           <span class="term-title">rishi@rishib.me: <span id="term-cwd">~</span></span>
-          <span class="term-hint sb-hide-sm">tab completes · ↑↓ history · ctrl+L clears</span>
+          <span class="term-hint sb-hide-sm">tab ⇥ completes · ↑↓ history</span>
         </div>
         <div class="term-scroll" id="term-scroll">
           <div class="term-out" id="term-out" aria-live="polite"></div>
           <form class="term-line" id="term-form" autocomplete="off">
             <label for="term-input" class="prompt" id="prompt"></label>
             <div class="input-wrap">
-              <input id="term-input" class="term-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-label="Terminal command">
+              <input id="term-input" class="term-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="type a command…" aria-label="Terminal command">
               <span class="ghost" id="ghost" aria-hidden="true"></span>
             </div>
           </form>
@@ -72,10 +83,10 @@
         <div class="chips" id="chips" aria-label="Suggested commands"></div>
       </section>
 
-      <aside class="legend" id="legend" aria-label="Command legend">
+      <aside class="legend glass" id="legend" aria-label="Command legend">
         <div class="legend-head">
           <h2>Command legend</h2>
-          <p>Type a command or click it. Each module you open unlocks part of the system.</p>
+          <p>Click a command or type it. Each module you open unlocks part of the system.</p>
         </div>
         <div id="legend-body"></div>
         <div class="legend-foot">
@@ -91,7 +102,7 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <noscript>
-    <div class="noscript">
+    <div style="position:relative;z-index:5;padding:40px;font-family:sans-serif">
       <h1>Rishi Bhaskara</h1>
       <p>CS @ Western University · backend, AI agents, embedded systems.</p>
       <p><a href="https://github.com/RBKesh">GitHub</a> · <a href="https://linkedin.com/in/rishi-bhaskara">LinkedIn</a> · <a href="mailto:rbkesh@hotmail.com">Email</a></p>

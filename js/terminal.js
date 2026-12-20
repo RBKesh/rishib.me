@@ -17,7 +17,7 @@
     ['run scamshield', 'agent risk scorer'], ['run queue', 'task queue sim'], ['run pipeline', 'CI/CD stream'], ['run pid', 'PID controller']
   ];
   const SECRETS = ['sudo', 'matrix', 'coffee', 'dotfile'];
-  const THEMES = ['phosphor', 'amber', 'ice', 'paper'];
+  const THEMES = ['violet', 'nebula', 'midnight', 'lavender'];
   let unlocked = new Set(store.get('unlocked', []));
   let secrets = new Set(store.get('secrets', []));
   let history = store.get('history', []);
@@ -59,7 +59,7 @@
     out.appendChild(d); return d;
   }
   function lines(arr, cls = '') { arr.forEach((t, i) => line(t, cls, i * 22)); }
-  function block(html, cls = '') { const d = document.createElement('div'); d.className = 'block ' + cls; d.innerHTML = html; out.appendChild(d); return d; }
+  function block(html, cls = '') { const d = document.createElement('div'); d.className = 'block ' + cls; d.innerHTML = html; out.appendChild(d); const h = d.querySelector('h3'); if (h && !h.children.length) scramble(h, h.textContent, 520); return d; }
   function node(el) { out.appendChild(el); return el; }
   const c = (cmd, label) => `<span class="clk" data-cmd="${esc(cmd)}">${esc(label || cmd)}</span>`;
   const tags = (arr) => `<div class="tags">${arr.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
@@ -67,7 +67,7 @@
 
   function toast(title, msg) {
     const t = document.createElement('div'); t.className = 'toast';
-    t.innerHTML = `<b>${title}</b>${msg}`; $('#toasts').appendChild(t);
+    t.innerHTML = `<span class="ic">${title === 'secret found' ? '✦' : '✓'}</span><span><b>${title}</b>${msg}</span>`; $('#toasts').appendChild(t);
     setTimeout(() => t.remove(), 3500);
   }
 
@@ -75,32 +75,28 @@
   function unlock(key) {
     if (unlocked.has(key)) return;
     unlocked.add(key); store.set('unlocked', [...unlocked]);
-    toast('module unlocked', `${key} <span class="dim">(${unlocked.size}/${MODULES.length})</span>`);
-    renderProgress();
+    toast('module unlocked', `${key} <span class="dim">· ${unlocked.size}/${MODULES.length}</span>`);
+    renderProgress(key);
     if (unlocked.size === MODULES.length) setTimeout(fullAccess, 700);
   }
   function findSecret(key, label) {
     if (secrets.has(key)) return;
     secrets.add(key); store.set('secrets', [...secrets]);
-    toast('secret found', `${label} <span class="dim">(${secrets.size}/${SECRETS.length})</span>`);
+    toast('secret found', `${label} <span class="dim">· ${secrets.size}/${SECRETS.length}</span>`);
     renderProgress();
   }
-  function renderProgress() {
+  function renderProgress(just) {
     const n = unlocked.size, N = MODULES.length;
-    $('#meter-fill').style.width = (n / N * 100) + '%';
+    $('#ring-fg').style.strokeDashoffset = 69.1 * (1 - n / N);
     $('#meter-text').textContent = `${n}/${N}`;
     $('#secret-count').textContent = `${secrets.size}/${SECRETS.length}`;
     renderLegend(); renderChips();
+    if (just) document.querySelectorAll(`.lg-item[data-cmd="${just}"]`).forEach(el => el.classList.add('just'));
   }
   function fullAccess() {
-    line('');
-    lines([
-      '<span class="glow">╔══════════════════════════════════════════════╗</span>',
-      '<span class="glow">║      ROOT ACCESS GRANTED · 12/12 modules     ║</span>',
-      '<span class="glow">╚══════════════════════════════════════════════╝</span>',
-      'You have seen the whole system. Thanks for exploring.',
-      `If you liked what you saw: ${c('contact')} · ${c('sudo hire rishi')} · ${c('recruiter', 'printable résumé')}`
-    ]);
+    const d = document.createElement('div'); d.className = 'hello';
+    d.innerHTML = `<div class="kicker">12 / 12 modules</div><h1 class="grad">Root access granted.</h1><p>You've seen the whole system. Thanks for exploring. If you liked it: ${c('contact')} · ${c('sudo hire rishi')} · ${c('recruiter', 'printable résumé')}</p>`;
+    out.appendChild(d);
     scrollEnd();
   }
 
@@ -115,7 +111,7 @@
         ${item('help', 'all commands')}${item('whoami', 'one-line intro')}${item('neofetch', 'system info')}</div>
       <div class="lg-group"><h3>portfolio modules</h3>
         ${mods.map(([k, d]) => item(k, d, unlocked.has(k) ? 'done' : '')).join('')}</div>
-      <div class="lg-group"><h3>live demos ${projectsSeen ? '' : '<span style="text-transform:none;letter-spacing:0">· open projects to reveal</span>'}</h3>
+      <div class="lg-group"><h3>live demos ${projectsSeen ? '' : '<em>· open projects to reveal</em>'}</h3>
         ${demos.map(([k, d]) => projectsSeen || unlocked.has(k) ? item(k, d, unlocked.has(k) ? 'done' : '') : item('run ???', 'locked', 'locked')).join('')}</div>
       <div class="lg-group"><h3>system</h3>
         ${item('ls', 'list files')}${item('cd projects', 'enter a folder')}${item('tree', 'whole filesystem')}${item('resume', 'résumé + PDF')}${item('theme', 'change colours')}${item('recruiter', 'no-typing view')}${item('clear', 'clear screen')}</div>
@@ -158,7 +154,7 @@
     unlock('projects');
     line('<span class="b">~/projects</span> <span class="dim">· click a card or type</span> <span class="ok">open &lt;name&gt;</span>');
     const g = document.createElement('div'); g.className = 'grid2';
-    g.innerHTML = D.projects.map(p => `<div class="block card-proj" data-cmd="open ${p.id}"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.subtitle)}${p.dates ? ' · ' + p.dates : ''}</div><div>${esc(p.summary)}</div>${tags(p.tech.slice(0, 4))}${p.demo ? `<div class="meta" style="margin:6px 0 0">▶ live demo: <span class="ok">run ${p.demo}</span></div>` : ''}</div>`).join('');
+    g.innerHTML = D.projects.map(p => `<div class="block card-proj" data-cmd="open ${p.id}"><h3>${esc(p.name)}</h3><div class="meta">${esc(p.subtitle)}${p.dates ? ' · ' + p.dates : ''}</div><div>${esc(p.summary)}</div>${tags(p.tech.slice(0, 4))}${p.demo ? `<div class="demo-hint">▶ live demo · run ${p.demo}</div>` : ''}</div>`).join('');
     node(g);
     line(`<span class="dim">Live demos are now listed in the legend. Smaller builds:</span> ${c('ls projects/archive')}`);
   }, 'what I built');
@@ -290,12 +286,11 @@
   }, 'show the filesystem');
 
   def('neofetch fetch', () => {
-    const logo = ['    ____  ____ ', '   / __ \\/ __ )', '  / /_/ / __  |', ' / _, _/ /_/ / ', '/_/ |_/_____/  '].join('\n');
     const up = Math.floor((Date.now() - new Date('2025-09-01')) / 864e5);
-    block(`<div class="neo"><pre class="ascii">${logo}</pre><div><div><span class="ok b">rishi</span>@<span class="ok b">rishib.me</span></div><div class="dim">-----------------</div>
-      <dl class="kv"><dt>OS</dt><dd>RISHI-OS v2.6 (Western CS build)</dd><dt>Uptime</dt><dd>${up} days at Western</dd><dt>Shell</dt><dd>first-principles-sh</dd>
-      <dt>Languages</dt><dd>Python · JS · Java · C++ · SQL</dd><dt>Focus</dt><dd>backend · agents · distributed systems</dd><dt>Status</dt><dd class="ok">open to internships</dd></dl>
-      <div class="swatches">${['--acc', '--acc2', '--warn', '--err', '--fg', '--dim'].map(v => `<i style="background:var(${v})"></i>`).join('')}</div></div></div>`, 'neofetch');
+    block(`<div class="neo"><div class="avatar"><span class="grad">RB</span></div><div><div style="font-family:var(--mono);margin-bottom:8px"><span class="acc b">rishi</span><span class="dim">@</span><span class="acc2 b">rishib.me</span></div>
+      <dl class="kv"><dt>OS</dt><dd>RISHI-OS v3.0 (Western CS build)</dd><dt>Uptime</dt><dd>${up} days at Western</dd><dt>Shell</dt><dd>first-principles-sh</dd>
+      <dt>Languages</dt><dd>Python · JS · Java · C++ · SQL</dd><dt>Focus</dt><dd>backend · agents · distributed systems</dd><dt>Status</dt><dd class="ok">● open to internships</dd></dl>
+      <div class="swatches">${['--acc', '--acc2', '--acc3', '--good', '--warn', '--err'].map(v => `<i style="background:var(${v})"></i>`).join('')}</div></div></div>`, 'neofetch');
   }, 'system info');
 
   def('theme', (args) => {
@@ -303,13 +298,8 @@
     const next = THEMES.includes(args[0]) ? args[0] : THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
     document.documentElement.dataset.theme = next; store.set('theme', next);
     line(`theme → <span class="ok">${next}</span> <span class="dim">(${THEMES.map(t => c('theme ' + t, t)).join(' ')})</span>`);
-  }, 'phosphor | amber | ice | paper');
+  }, 'violet | nebula | midnight | lavender');
 
-  def('crt', (args) => {
-    const off = args[0] === 'off' || (args[0] !== 'on' && !document.body.classList.contains('no-crt'));
-    document.body.classList.toggle('no-crt', off); store.set('nocrt', off);
-    line(`crt scanlines ${off ? 'off' : 'on'}`);
-  }, 'toggle scanlines');
 
   def('recruiter gui exit', () => { line('<span class="dim">launching recruiter mode…</span>'); setTimeout(() => window.GUI.open(), 200); }, 'clean no-typing view');
   def('clear cls', () => { out.innerHTML = ''; }, 'clear the screen');
@@ -391,7 +381,6 @@
     if (cmd === 'run') pool = ['scamshield', 'queue', 'pipeline', 'pid'];
     else if (cmd === 'open') pool = [...D.projects.map(p => p.id), 'github', 'linkedin', 'email', 'resume'];
     else if (cmd === 'theme') pool = THEMES;
-    else if (cmd === 'crt') pool = ['on', 'off'];
     else if (cmd === 'sudo') pool = ['hire rishi'];
     else if (['cd', 'ls', 'cat', 'less'].includes(cmd)) {
       const slash = arg.lastIndexOf('/'); const dirPart = slash >= 0 ? arg.slice(0, slash + 1) : '';
@@ -432,7 +421,7 @@
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-print]')) { window.GUI.open(); setTimeout(() => window.print(), 300); return; }
       const t = e.target.closest('[data-cmd]');
-      if (t && !$('#desktop').hidden) { e.preventDefault(); exec(t.dataset.cmd); input.focus({ preventScroll: true }); return; }
+      if (t && !$('#desktop').hidden && $('#gui').hidden) { e.preventDefault(); typeExec(t.dataset.cmd); input.focus({ preventScroll: true }); return; }
       if (e.target.closest('.term') && !window.getSelection().toString() && !e.target.closest('a,button,input,label,video,canvas')) input.focus({ preventScroll: true });
     });
     document.addEventListener('keydown', (e) => {
@@ -445,25 +434,66 @@
     $('#gui-btn').onclick = () => window.GUI.open();
   }
 
-  /* ---------------- banner / boot ---------------- */
-  const ART = [
-    '██████╗ ██╗███████╗██╗  ██╗██╗',
-    '██╔══██╗██║██╔════╝██║  ██║██║',
-    '██████╔╝██║███████╗███████║██║',
-    '██╔══██╗██║╚════██║██╔══██║██║',
-    '██║  ██║██║███████║██║  ██║██║',
-    '╚═╝  ╚═╝╚═╝╚══════╝╚═╝  ╚═╝╚═╝'
-  ].join('\n');
+  /* ---------------- motion helpers ---------------- */
+  const GLYPHS = '!<>-_\\/[]{}—=+*^?#abcdefxyz01';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function scramble(el, text, dur = 900) {
+    if (calm) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(res => {
+      const start = performance.now();
+      (function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const fixed = Math.floor(text.length * t);
+        el.textContent = text.slice(0, fixed) + [...text.slice(fixed)].map(ch => ch === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join('');
+        if (t < 1) requestAnimationFrame(frame); else { el.textContent = text; res(); }
+      })(start);
+    });
+  }
+  function typeText(el, text, speed = 28) {
+    if (calm) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(res => { let i = 0; (function tick() { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, speed + Math.random() * 20); else res(); })(); });
+  }
+  let typing = false;
+  async function typeExec(cmd) {
+    if (typing) return;
+    if (calm) return exec(cmd);
+    typing = true; input.value = ''; ghost.textContent = '';
+    for (const ch of cmd) { input.value += ch; await new Promise(r => setTimeout(r, 16 + Math.random() * 18)); }
+    await new Promise(r => setTimeout(r, 90));
+    input.value = ''; typing = false; exec(cmd);
+  }
 
+  /* tilt + spotlight on cards (terminal and recruiter mode) */
+  function bindTilt() {
+    document.addEventListener('pointermove', (e) => {
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+      const card = e.target.closest?.('.card-proj, .gcard');
+      if (!card || calm || e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--x', x * 100 + '%'); card.style.setProperty('--y', y * 100 + '%');
+      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 8}deg) translateY(-4px)`;
+    });
+    document.addEventListener('pointerout', (e) => {
+      const card = e.target.closest?.('.card-proj, .gcard');
+      if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+    });
+  }
+
+  /* ---------------- banner / boot ---------------- */
   function banner() {
-    const pre = document.createElement('pre'); pre.className = 'ascii'; pre.textContent = ART; out.appendChild(pre);
     const back = unlocked.size > 0;
+    const d = document.createElement('div'); d.className = 'hello';
+    d.innerHTML = `<div class="kicker">${back ? 'welcome back' : 'welcome to rishi-os'}</div><h1><span class="grad" id="hello-name">${D.name}</span></h1>
+      <p>Computer Science @ Western University · backend systems, AI agents and embedded hardware.</p>`;
+    out.appendChild(d);
+    scramble(d.querySelector('#hello-name'), D.name, 900);
     lines([
-      `<span class="b">${D.name}</span> <span class="dim">·</span> Computer Science @ Western University <span class="dim">·</span> backend · AI agents · embedded`,
-      back ? `<span class="dim">Welcome back. You've unlocked ${unlocked.size}/${MODULES.length} modules.</span>` : '<span class="dim">Welcome to RISHI-OS. This portfolio is a working shell: commands unlock modules (see the meter up top).</span>',
       '',
-      `Start with ${c('whoami')}, ${c('projects')} or ${c('help')}. ${matchMedia('(max-width: 980px)').matches ? 'Tap the chips below' : 'Use the legend on the right'}, or just start typing.`,
-      `<span class="dim">In a hurry?</span> ${c('recruiter')} <span class="dim">gives you the whole thing as a clean page with a printable résumé.</span>`
+      back ? `<span class="dim">You've unlocked ${unlocked.size}/${MODULES.length} modules so far.</span>` : '<span class="dim">This portfolio is a working shell. Every command you run unlocks a module (watch the ring up top).</span>',
+      `Start with ${c('whoami')}, ${c('projects')} or ${c('help')}. ${matchMedia('(max-width: 980px)').matches ? 'Tap the chips below' : 'Pick anything from the legend'}, or just start typing.`,
+      `<span class="dim">In a hurry?</span> ${c('recruiter')} <span class="dim">shows everything as a clean page with a printable résumé.</span>`
     ]);
   }
 
@@ -472,41 +502,39 @@
     $('#boot').hidden = true; window.GUI.close();
     $('#desktop').hidden = false;
     if (!booted) { booted = true; banner(); }
-    if (cmd) exec(cmd);
+    if (cmd) setTimeout(() => typeExec(cmd), 350);
     setTimeout(() => { scrollEnd(); if (matchMedia('(pointer:fine)').matches) input.focus(); }, 50);
   }
   function showGUI() { $('#boot').hidden = true; $('#desktop').hidden = false; if (!booted) { booted = true; banner(); } window.GUI.open(); }
 
   function boot() {
-    const log = $('#boot-log');
-    const fast = store.get('seen', false) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fast = store.get('seen', false) || calm;
     store.set('seen', true);
-    const steps = [
-      ['RISHI-OS BIOS v2.6 · (c) ' + new Date().getFullYear() + ' Rishi Bhaskara', 'hi'],
-      ['CPU: first-principles engineer @ 3.0 GHz · caffeine-cooled'],
-      ['Memory check: CS @ Western + engineering roots ........... <span class="ok">OK</span>'],
-      ['Mounting /home/rishi/projects ............................ <span class="ok">OK</span>'],
-      ['Starting agent orchestrator (5 agents) ................... <span class="ok">OK</span>'],
-      ['Connecting redis broker · spawning 4 celery workers ...... <span class="ok">OK</span>'],
-      ['Calibrating PID loop · setpoint 220°C .................... <span class="ok">OK</span>'],
-      ['Opening websocket ws://rishib.me/live .................... <span class="ok">OK</span>'],
-      [''],
-      [ART, 'art'],
-      [''],
-      ['Boot complete. ' + MODULES.length + ' portfolio modules locked. Type commands to unlock them.', 'hi']
-    ];
-    let i = 0, timer, done = false;
+    const steps = ['mounting ~/projects', 'starting 5-agent orchestrator', 'spawning celery workers', 'calibrating PID loop', 'opening websocket', 'ready'];
+    let done = false, timer;
+    const bar = $('#boot-bar'), status = $('#boot-status');
     const finish = () => {
       if (done) return; done = true; clearTimeout(timer);
-      log.innerHTML = steps.map(([t, k]) => `<span class="${k || ''}">${t}</span>`).join('\n');
+      $('#boot-name').textContent = D.name; $('#boot-sub').textContent = 'CS @ Western · backend · AI agents · embedded systems';
+      bar.style.width = '100%'; status.innerHTML = '<span class="ok">●</span> system ready';
       $('#boot-choice').hidden = false; $('#boot-skip').hidden = true;
       $('#boot-terminal').focus({ preventScroll: true });
     };
-    (function next() {
-      if (i >= steps.length) return finish();
-      const [t, k] = steps[i++];
-      log.insertAdjacentHTML('beforeend', `<span class="${k || ''}">${t}</span>\n`);
-      timer = setTimeout(next, fast ? 25 : (k === 'art' ? 260 : 120 + Math.random() * 110));
+    (async () => {
+      await new Promise(r => setTimeout(r, fast ? 0 : 300));
+      if (done) return;
+      scramble($('#boot-name'), D.name, fast ? 400 : 1100);
+      await new Promise(r => setTimeout(r, fast ? 200 : 700));
+      if (done) return;
+      typeText($('#boot-sub'), 'CS @ Western · backend · AI agents · embedded systems', fast ? 6 : 24);
+      let i = 0;
+      (function next() {
+        if (done) return;
+        if (i >= steps.length) return (timer = setTimeout(finish, 250));
+        bar.style.width = ((i + 1) / steps.length * 100) + '%';
+        status.textContent = steps[i++] + '…';
+        timer = setTimeout(next, fast ? 90 : 330);
+      })();
     })();
     const onKey = (e) => {
       if ($('#boot').hidden) return document.removeEventListener('keydown', onKey);
@@ -520,37 +548,49 @@
     $('#boot-gui').onclick = showGUI;
   }
 
-  /* ---------------- background: drifting node graph ---------------- */
+  /* ---------------- background: twinkling parallax starfield ---------------- */
   function background() {
     const cv = $('#bg'), ctx = cv.getContext('2d');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let W, H, pts, mouse = { x: -999, y: -999 }, raf;
+    if (calm) return;
+    let W, H, stars, raf, mx = 0, my = 0, px = 0, py = 0, shooting = null;
     const init = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pts = Array.from({ length: Math.min(90, Math.floor(W * H / 16000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25 }));
+      stars = Array.from({ length: Math.min(220, Math.floor(W * H / 6500)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.9 + 0.1,
+        r: Math.random() * 1.2 + 0.3, ph: Math.random() * Math.PI * 2, sp: 0.5 + Math.random() * 1.5
+      }));
     };
-    const draw = () => {
-      const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
-      ctx.clearRect(0, 0, W, H); ctx.fillStyle = acc; ctx.strokeStyle = acc;
-      for (const p of pts) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
-        const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-        if (dm < 160) { p.x += (p.x - mouse.x) / dm * .6; p.y += (p.y - mouse.y) / dm * .6; }
-        ctx.globalAlpha = .5; ctx.fillRect(p.x, p.y, 1.6, 1.6);
+    const draw = (t) => {
+      const cs = getComputedStyle(document.documentElement);
+      const light = document.documentElement.dataset.theme === 'lavender';
+      const col = light ? cs.getPropertyValue('--acc').trim() : '#ffffff';
+      const acc2 = cs.getPropertyValue('--acc2').trim();
+      px += (mx - px) * 0.04; py += (my - py) * 0.04;
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y -= s.z * 0.06; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
+        const x = s.x + px * s.z * 30, y = s.y + py * s.z * 30;
+        ctx.globalAlpha = (0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph))) * s.z * (light ? 0.6 : 1);
+        ctx.fillStyle = s.z > 0.85 ? acc2 : col;
+        ctx.beginPath(); ctx.arc(x, y, s.r * s.z + 0.2, 0, 6.283); ctx.fill();
       }
-      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-        const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if (d < 120) { ctx.globalAlpha = (1 - d / 120) * .18; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+      if (!shooting && Math.random() < 0.003) shooting = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.4, l: 0 };
+      if (shooting) {
+        shooting.l += 14; const { x, y, l } = shooting;
+        const g = ctx.createLinearGradient(x + l - 120, y + (l - 120) * 0.45, x + l, y + l * 0.45);
+        g.addColorStop(0, 'transparent'); g.addColorStop(1, acc2);
+        ctx.globalAlpha = Math.max(0, 1 - l / 700); ctx.strokeStyle = g; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x + l - 120, y + (l - 120) * 0.45); ctx.lineTo(x + l, y + l * 0.45); ctx.stroke();
+        if (l > 700) shooting = null;
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(draw);
     };
-    init(); draw();
+    init(); raf = requestAnimationFrame(draw);
     addEventListener('resize', init);
-    addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) draw(); });
+    addEventListener('pointermove', (e) => { mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; });
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); });
   }
 
   /* ---------------- clock ---------------- */
@@ -561,11 +601,11 @@
   }
 
   /* ---------------- init ---------------- */
-  document.documentElement.dataset.theme = store.get('theme', 'phosphor');
-  if (store.get('nocrt', false)) document.body.classList.add('no-crt');
-  refreshPrompt(); bindInput(); renderProgress(); clock(); background();
+  const savedTheme = store.get('theme', 'violet');
+  document.documentElement.dataset.theme = THEMES.includes(savedTheme) ? savedTheme : 'violet';
+  refreshPrompt(); bindInput(); bindTilt(); renderProgress(); clock(); background();
   window.addEventListener('beforeprint', () => { if ($('#gui').hidden) { window.GUI.open(); } });
-  window.RISHIOS = { showTerminal, exec };
+  window.RISHIOS = { showTerminal, exec, scramble, typeText };
 
   if (location.hash === '#recruiter' || location.hash === '#resume') { showGUI(); }
   else boot();
