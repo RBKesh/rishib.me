@@ -1,435 +1,106 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="phosphor">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rishi's Website</title>
-    <meta name="description" content="A premium interactive personal portfolio.">
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap"
-        rel="stylesheet">
-    <!-- Boxicons for Icons -->
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rishi Bhaskara · rishib.me</title>
+  <meta name="description" content="Rishi Bhaskara: Computer Science student at Western University building multi-agent AI, distributed backends, real-time dashboards and embedded systems. Explore the portfolio through an interactive terminal.">
+  <meta name="theme-color" content="#07090b">
+  <meta property="og:title" content="Rishi Bhaskara · RISHI-OS">
+  <meta property="og:description" content="An interactive terminal portfolio. Type commands, unlock modules, run live project demos.">
+  <meta property="og:url" content="https://rishib.me">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307090b'/%3E%3Ctext x='10' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%237cffb2'%3E&gt;_%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="crt" aria-hidden="true"></div>
 
-    <!-- Dynamic Scroll-Reactive Cosmic Background -->
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!-- ============ BOOT ============ -->
+  <section id="boot" class="boot" aria-label="Boot sequence">
+    <pre id="boot-log" class="boot-log"></pre>
+    <div class="boot-choice" id="boot-choice" hidden>
+      <p class="boot-q">How do you want to explore?</p>
+      <div class="boot-buttons">
+        <button class="btn btn-solid" id="boot-terminal" type="button">&gt;_ Enter the terminal <kbd>Enter</kbd></button>
+        <button class="btn btn-ghost" id="boot-gui" type="button">Recruiter mode (no typing) <kbd>R</kbd></button>
+      </div>
+    </div>
+    <button class="boot-skip" id="boot-skip" type="button">skip ›</button>
+  </section>
 
-    <!-- Custom Cursor -->
-    <div class="cursor-dot" data-cursor-dot></div>
-    <div class="cursor-outline" data-cursor-outline></div>
-
-    <!-- Navigation -->
-    <header class="header">
-        <a href="#hero" class="logo">Portfo<span class="accent">lio.</span></a>
-
-        <nav class="navbar">
-            <ul class="nav-list">
-                <li class="nav-item"><a href="#about" class="nav-link" data-hover-trigger>About</a></li>
-                <li class="nav-item"><a href="#projects" class="nav-link" data-hover-trigger>Projects</a></li>
-                <li class="nav-item"><a href="#notes" class="nav-link" data-hover-trigger>Notes</a></li>
-                <li class="nav-item"><button type="button" class="nav-terminal-btn" id="open-terminal-btn" data-hover-trigger>&gt;_ Terminal</button></li>
-            </ul>
-        </nav>
-
-        <button class="nav-toggle" aria-label="toggle navigation" data-hover-trigger>
-            <span class="hamburger"></span>
-        </button>
+  <!-- ============ DESKTOP / TERMINAL ============ -->
+  <div id="desktop" class="desktop" hidden>
+    <header class="statusbar">
+      <div class="sb-left">
+        <span class="sb-logo">RISHI-OS</span>
+        <span class="sb-dim sb-hide-sm">v2.6 · tty1</span>
+      </div>
+      <div class="sb-progress" title="Portfolio modules unlocked">
+        <span class="sb-dim">access</span>
+        <div class="meter"><div class="meter-fill" id="meter-fill"></div></div>
+        <span id="meter-text">0/0</span>
+      </div>
+      <div class="sb-right">
+        <button class="sb-btn sb-hide-sm" id="theme-btn" type="button" title="Cycle colour theme">theme</button>
+        <button class="sb-btn sb-btn-hi" id="gui-btn" type="button">recruiter<span class="sb-hide-sm"> mode</span></button>
+        <span class="sb-clock sb-hide-sm" id="clock"></span>
+      </div>
     </header>
 
-    <main>
-        <!-- Hero Section -->
-        <section id="hero" class="hero-section">
-            <div class="hero-background-shapes">
-                <div class="shape shape-1"></div>
-                <div class="shape shape-2"></div>
-                <div class="shape shape-3"></div>
+    <main class="workspace">
+      <section class="term" id="term" aria-label="Interactive terminal">
+        <div class="term-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="term-title">rishi@rishib.me: <span id="term-cwd">~</span></span>
+          <span class="term-hint sb-hide-sm">tab completes · ↑↓ history · ctrl+L clears</span>
+        </div>
+        <div class="term-scroll" id="term-scroll">
+          <div class="term-out" id="term-out" aria-live="polite"></div>
+          <form class="term-line" id="term-form" autocomplete="off">
+            <label for="term-input" class="prompt" id="prompt"></label>
+            <div class="input-wrap">
+              <input id="term-input" class="term-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-label="Terminal command">
+              <span class="ghost" id="ghost" aria-hidden="true"></span>
             </div>
+          </form>
+        </div>
+        <div class="chips" id="chips" aria-label="Suggested commands"></div>
+      </section>
 
-            <div class="container hero-content">
-                <h2 class="hero-subtitle reveal-text">Hello, I'm</h2>
-                <h1 class="hero-title reveal-text">Rishi <span class="gradient-text">Bhaskara</span></h1>
-                <p class="hero-description reveal-text">
-                    A CS student with an engineering mindset — building software at the intersection of bits and the physical world
-                </p>
-                <div class="hero-buttons reveal-text">
-                    <a href="#projects" class="btn btn-primary" data-hover-trigger>View Work</a>
-                    <button type="button" id="open-resume-btn" class="btn btn-secondary" data-hover-trigger><i class='bx bx-file' style="margin-right: 6px; vertical-align: middle;"></i>Resume</button>
-                    <a href="#notes" class="btn btn-secondary" data-hover-trigger>Read Notes</a>
-                </div>
-            </div>
-
-            <div class="scroll-indicator">
-                <div class="mouse"></div>
-                <p>Scroll</p>
-            </div>
-        </section>
-
-        <!-- About Section -->
-        <section id="about" class="section about-section">
-            <div class="container">
-                <div class="section-header reveal-scroll">
-                    <h2 class="section-title">About Me</h2>
-                    <div class="section-line"></div>
-                </div>
-
-                <div class="about-content">
-                    <div class="about-text reveal-scroll">
-                        <p>
-                            I'm a Computer Science student with a foundation in engineering. I bring first-principles problem solving and an engineering mindset to software development — building everything from low-level systems to full-stack web apps.
-                        </p>
-                        <p>
-                            Currently deep in algorithms, systems programming, and anything AI-adjacent.
-                            I write code the same way I think: fast, messy first draft, then obsessively refined.
-                        </p>
-
-                        <div class="skills-grid">
-                            <div class="skill-item" data-hover-trigger>
-                                Algorithms & DS
-                                <div class="skill-tooltip">Solving problems with the right data structures and algorithms. Currently obsessed with graph traversal and dynamic programming.</div>
-                            </div>
-                            <div class="skill-item" data-hover-trigger>
-                                Embedded Systems
-                                <div class="skill-tooltip">Building hardware-software bridges using microcontrollers like Arduino and Raspberry Pi. Where Python meets the physical world.</div>
-                            </div>
-                            <div class="skill-item" data-hover-trigger>
-                                Full-Stack Dev
-                                <div class="skill-tooltip">Building end-to-end web apps with React, Node.js, FastAPI, and whatever database makes sense. No "it works on my machine" excuses.</div>
-                            </div>
-                            <div class="skill-item" data-hover-trigger>
-                                Python & JS
-                                <div class="skill-tooltip">Primary languages. Python for everything backend, scripting, and data. JavaScript when the browser needs to be impressed.</div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Placeholder for an image or graphic -->
-                    <div class="about-image reveal-scroll">
-                        <div class="profile-card">
-                            <div class="profile-orbit">
-                                <div class="profile-center">
-                                    <img src="images/shield.jpg" alt="UBC Mascot Heist">
-                                </div>
-                                <!-- Orbiting Socials -->
-                                <a href="https://github.com/RBKesh" target="_blank" class="orbit-item item-1"
-                                    data-tooltip="GitHub"><i class='bx bxl-github'></i></a>
-                                <a href="https://www.linkedin.com/in/rishi-bhaskara-0683a4255/" target="_blank"
-                                    class="orbit-item item-2" data-tooltip="LinkedIn"><i
-                                        class='bx bxl-linkedin'></i></a>
-                                <a href="https://www.instagram.com/rishibhask/" target="_blank"
-                                    class="orbit-item item-3" data-tooltip="Instagram"><i
-                                        class='bx bxl-instagram'></i></a>
-                                <a href="mailto:rbkesh@hotmail.com" class="orbit-item item-4" data-tooltip="Mail"><i
-                                        class='bx bx-envelope'></i></a>
-                            </div>
-                            <p class="orbit-caption">That time we "borrowed" the UBC engineering mascot at a conference
-                                (totally legal).</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-        </section>
-
-        <!-- Projects Section -->
-        <section id="projects" class="section projects-section">
-            <div class="container">
-                <div class="section-header reveal-scroll">
-                    <h2 class="section-title">Projects</h2>
-                    <div class="section-line"></div>
-                </div>
-
-                <div class="projects-grid">
-                    <!-- Project Card 1 -->
-                    <article class="project-card reveal-scroll" data-hover-trigger>
-                        <div class="project-image">
-                            <!-- Smart Mirror Image -->
-                            <img src="images/smart-mirror.jpg" alt="Smart Mirror" class="project-img">
-                        </div>
-                        <div class="project-content">
-                            <h3 class="project-title">Smart Mirror</h3>
-                            <p class="project-description">IoT-enabled mirror integrating local time, weather, news, and
-                                calendar via APIs.</p>
-                            <div class="project-tags">
-                                <span>Raspberry Pi</span>
-                                <span>Python</span>
-                                <span>APIs</span>
-                            </div>
-                            <a href="#" class="project-link">View Project &rarr;</a>
-                        </div>
-                    </article>
-
-                    <!-- Project Card 2 -->
-                    <article class="project-card reveal-scroll" data-hover-trigger>
-                        <div class="project-image">
-                            <!-- Pelletizer Video -->
-                            <video src="images/pelletizer.mp4" autoplay loop muted playsinline class="project-img"></video>
-                        </div>
-                        <div class="project-content">
-                            <h3 class="project-title">Open Source Recycled Plastic Pelletizer</h3>
-                            <p class="project-description">C++ Arduino firmware with closed-loop PID thermal control,
-                                interrupt-driven encoder feedback, and automated fault cutoffs.</p>
-                            <div class="project-tags">
-                                <span>C++</span>
-                                <span>Embedded PID</span>
-                                <span>Hardware</span>
-                            </div>
-                            <a href="#" class="project-link">View Project &rarr;</a>
-                        </div>
-                    </article>
-
-                    <!-- Project Card 3: DevOps Pipeline Monitor -->
-                    <article class="project-card reveal-scroll" data-hover-trigger>
-                        <div class="project-image">
-                            <div class="devops-preview">
-                                <div class="devops-header">
-                                    <span class="devops-dots"><i></i><i></i><i></i></span>
-                                    <span class="devops-title">ci-cd-monitor :: main</span>
-                                    <span class="devops-live"><span class="live-dot"></span>WS LIVE</span>
-                                </div>
-                                <div class="devops-rows">
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">PASS</span>
-                                        <span class="job-name">build-fastapi-api</span>
-                                        <span class="job-time">18s</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">PASS</span>
-                                        <span class="job-name">pytest-unit-suite</span>
-                                        <span class="job-time">12s</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge run">RUN</span>
-                                        <span class="job-name">docker-compose-deploy</span>
-                                        <span class="job-time">04s</span>
-                                    </div>
-                                </div>
-                                <div class="devops-footer">
-                                    <span>ws://12ms</span>
-                                    <span>CPU 14%</span>
-                                    <span>MEM 38%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="project-content">
-                            <h3 class="project-title">DevOps Pipeline Monitor</h3>
-                            <p class="project-description">Real-time CI/CD dashboard visualizing GitHub Actions pipelines via bidirectional WebSockets, FastAPI, and Docker.</p>
-                            <div class="project-tags">
-                                <span>React</span>
-                                <span>FastAPI</span>
-                                <span>Docker</span>
-                                <span>WebSockets</span>
-                            </div>
-                            <a href="https://github.com/RBKesh/devops-pipeline-monitor" target="_blank" class="project-link">View Project &rarr;</a>
-                        </div>
-                    </article>
-                    <!-- Project Card 4: ScamShield -->
-                    <article class="project-card reveal-scroll" data-hover-trigger>
-                        <div class="project-image">
-                            <div class="devops-preview">
-                                <div class="devops-header">
-                                    <span class="devops-dots"><i></i><i></i><i></i></span>
-                                    <span class="devops-title">scamshield :: 5-agent-guard</span>
-                                    <span class="devops-live"><span class="live-dot"></span>AUDIT ON</span>
-                                </div>
-                                <div class="devops-rows">
-                                    <div class="devops-row">
-                                        <span class="status-badge run">RISK 84</span>
-                                        <span class="job-name">interview-agent :: hold</span>
-                                        <span class="job-time">0-100</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">UNIT</span>
-                                        <span class="job-name">deterministic-scorer.py</span>
-                                        <span class="job-time">100%</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">SAFE</span>
-                                        <span class="job-name">trusted-contact-alert</span>
-                                        <span class="job-time">sent</span>
-                                    </div>
-                                </div>
-                                <div class="devops-footer">
-                                    <span>watsonx Orchestrate</span>
-                                    <span>5 Agents</span>
-                                    <span>Python</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="project-content">
-                            <h3 class="project-title">ScamShield: Agentic Scam-Payment Prevention</h3>
-                            <p class="project-description">Five-agent system on IBM watsonx Orchestrate intercepting risky payments with deterministic 0–100 Python risk scoring.</p>
-                            <div class="project-tags">
-                                <span>Python</span>
-                                <span>Multi-Agent</span>
-                                <span>watsonx</span>
-                            </div>
-                            <a href="#" class="project-link">View Project &rarr;</a>
-                        </div>
-                    </article>
-
-                    <!-- Project Card 5: Distributed Async Task Queue -->
-                    <article class="project-card reveal-scroll" data-hover-trigger>
-                        <div class="project-image">
-                            <div class="devops-preview">
-                                <div class="devops-header">
-                                    <span class="devops-dots"><i></i><i></i><i></i></span>
-                                    <span class="devops-title">celery-cluster :: docker-compose</span>
-                                    <span class="devops-live"><span class="live-dot"></span>4 WORKERS</span>
-                                </div>
-                                <div class="devops-rows">
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">ACK</span>
-                                        <span class="job-name">redis-broker :: queue</span>
-                                        <span class="job-time">1.2k/s</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge run">RETRY</span>
-                                        <span class="job-name">dlq-handler :: backoff</span>
-                                        <span class="job-time">2/3</span>
-                                    </div>
-                                    <div class="devops-row">
-                                        <span class="status-badge pass">SCALE</span>
-                                        <span class="job-name">fastapi-worker-pool</span>
-                                        <span class="job-time">healthy</span>
-                                    </div>
-                                </div>
-                                <div class="devops-footer">
-                                    <span>FastAPI</span>
-                                    <span>Celery + Redis</span>
-                                    <span>Docker</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="project-content">
-                            <h3 class="project-title">Distributed Asynchronous Task Queue</h3>
-                            <p class="project-description">Decoupled background job processing with FastAPI, Celery, Redis, dead-letter queues, and horizontally scaled Docker workers.</p>
-                            <div class="project-tags">
-                                <span>FastAPI</span>
-                                <span>Celery</span>
-                                <span>Redis</span>
-                                <span>Docker</span>
-                            </div>
-                            <a href="#" class="project-link">View Project &rarr;</a>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- Notes Section (Replaces Contact) -->
-        <section id="notes" class="section notes-section">
-            <div class="container">
-                <div class="section-header reveal-scroll">
-                    <h2 class="section-title">Brain Dump</h2>
-                    <div class="section-line" style="margin-bottom: 0.75rem;"></div>
-                    <p style="color: var(--text-secondary);">Drag the notes around!</p>
-                </div>
-
-                <div class="notes-board-container reveal-scroll">
-                    <div class="notes-board">
-
-                        <div class="sticky-note note-yellow" style="top: 14%; left: 8%; transform: rotate(-3deg);">
-                            <div class="pin"></div>
-                            <div class="note-date">Today</div>
-                            <h3>Quantum State</h3>
-                            <p>My GPA is currently in a superposition. It is both good and bad until I actually check
-                                the portal.</p>
-                        </div>
-
-                        <div class="sticky-note note-blue" style="top: 20%; left: 40%; transform: rotate(2deg);">
-                            <div class="pin"></div>
-                            <div class="note-date">3 AM</div>
-                            <h3>AGI Thoughts</h3>
-                            <p>If AI takes our jobs, can it at least take my Data Structures &amp; Algorithms (DSA)
-                                midterm first? Asking for a friend.</p>
-                        </div>
-
-                        <div class="sticky-note note-green" style="top: 46%; left: 64%; transform: rotate(-4deg);">
-                            <div class="pin"></div>
-                            <div class="note-date">Idea</div>
-                            <h3>Smart Toaster?</h3>
-                            <p>An AI toaster that refuses to toast bread if it detects you're sad. "You need a salad,
-                                Dave."</p>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </section>
+      <aside class="legend" id="legend" aria-label="Command legend">
+        <div class="legend-head">
+          <h2>Command legend</h2>
+          <p>Type a command or click it. Each module you open unlocks part of the system.</p>
+        </div>
+        <div id="legend-body"></div>
+        <div class="legend-foot">
+          <span>secrets found</span><span id="secret-count">0/4</span>
+        </div>
+      </aside>
     </main>
+  </div>
 
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-logo">Rishi Bhaskara</div>
-                <div class="footer-bottom">
-                    <p>&copy; 2026 Rishi Bhaskara. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
+  <!-- ============ RECRUITER MODE ============ -->
+  <div id="gui" class="gui" hidden aria-label="Recruiter mode"></div>
 
-    <!-- Project Modals -->
-    <div class="modal-overlay" id="project-modal">
-        <div class="modal-content">
-            <button class="modal-close"><i class='bx bx-x'></i></button>
-            <div class="modal-body" id="modal-body-content">
-                <!-- Content injected via JS -->
-            </div>
-        </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Rishi Bhaskara</h1>
+      <p>CS @ Western University · backend, AI agents, embedded systems.</p>
+      <p><a href="https://github.com/RBKesh">GitHub</a> · <a href="https://linkedin.com/in/rishi-bhaskara">LinkedIn</a> · <a href="mailto:rbkesh@hotmail.com">Email</a></p>
     </div>
+  </noscript>
 
-    <!-- Interactive Terminal Mode Overlay (Separate from main site) -->
-    <div class="terminal-overlay" id="terminal-overlay" aria-hidden="true">
-        <div class="terminal-window">
-            <div class="terminal-titlebar">
-                <div class="terminal-dots">
-                    <span class="t-dot t-red" id="close-terminal-dot" title="Close"></span>
-                    <span class="t-dot t-yellow"></span>
-                    <span class="t-dot t-green"></span>
-                </div>
-                <span class="terminal-title">rishi@rishib.me: ~ (bash)</span>
-                <button type="button" class="terminal-exit-btn" id="close-terminal-btn">Exit &times;</button>
-            </div>
-            <div class="terminal-body">
-                <div class="terminal-main" id="terminal-main">
-                    <div class="terminal-output" id="terminal-output"></div>
-                    <form class="terminal-input-row" id="terminal-form" autocomplete="off">
-                        <span class="terminal-prompt" id="terminal-prompt">rishi@rishib.me:~$</span>
-                        <input type="text" id="terminal-input" class="terminal-input" placeholder="Type a command (e.g. help, ls, cd projects)..." spellcheck="false">
-                    </form>
-                </div>
-                <aside class="terminal-legend">
-                    <h4>Command Legend</h4>
-                    <p class="legend-hint">Click any command or type it:</p>
-                    <div class="legend-group">
-                        <div class="legend-item" data-cmd="ls"><code>ls</code><span>List directory</span></div>
-                        <div class="legend-item" data-cmd="cd projects"><code>cd projects</code><span>Enter projects/</span></div>
-                        <div class="legend-item" data-cmd="cd .."><code>cd ..</code><span>Go back up</span></div>
-                        <div class="legend-item" data-cmd="open devops"><code>open devops</code><span>Open DevOps modal</span></div>
-                        <div class="legend-item" data-cmd="open pelletizer"><code>open pelletizer</code><span>Open Pelletizer</span></div>
-                        <div class="legend-item" data-cmd="open mirror"><code>open mirror</code><span>Open Smart Mirror</span></div>
-                        <div class="legend-item" data-cmd="cat about.txt"><code>cat about.txt</code><span>Read bio &amp; skills</span></div>
-                        <div class="legend-item" data-cmd="cat resume.txt"><code>cat resume.txt</code><span>Resume highlights</span></div>
-                        <div class="legend-item" data-cmd="whoami"><code>whoami</code><span>Quick intro</span></div>
-                        <div class="legend-item" data-cmd="clear"><code>clear</code><span>Clear screen</span></div>
-                        <div class="legend-item" data-cmd="exit"><code>exit</code><span>Back to site</span></div>
-                    </div>
-                </aside>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/demos.js"></script>
+  <script src="js/gui.js"></script>
+  <script src="js/terminal.js"></script>
 </body>
-
 </html>
