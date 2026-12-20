@@ -39,7 +39,7 @@ window.RISHI = {
     { label: 'AI & Agents', items: ['Multi-agent systems', 'LLM tool calling', 'IBM watsonx Orchestrate', 'IBM Bob', 'Claude'] },
     { label: 'DevOps & Tools', items: ['Docker', 'Git', 'Linux/Unix', 'WebSockets', 'GitHub Actions', 'Postman'] },
     { label: 'Hardware', items: ['Arduino', 'Raspberry Pi', 'PID control', 'SolidWorks'] },
-    { label: 'Certifications', items: ['Google Data Analytics Professional Certificate', 'IBM Enterprise Design Thinking Practitioner', 'Data Analysis with R'] }
+    { label: 'Certifications', items: ['Google Data Analytics Professional Certificate', 'IBM AI Experiential Learning Lab: Industry Immersion'] }
   ],
 
   experience: [
@@ -187,12 +187,5 @@ window.RISHI = {
     { name: 'weather-dashboard', desc: 'React + Open-Meteo, 7-day forecast and hourly charts', url: 'https://github.com/RBKesh/weather-dashboard' },
     { name: 'markdown-previewer', desc: 'React live markdown editor with syntax highlighting', url: 'https://github.com/RBKesh/markdown-previewer' },
     { name: 'password-generator', desc: 'Python CLI for passwords/passphrases with strength analysis', url: 'https://github.com/RBKesh/password-generator' }
-  ],
-
-  notes: [
-    { when: 'today', title: 'Quantum state', body: 'My GPA is in a superposition. It is both good and bad until I check the portal.' },
-    { when: '3 AM', title: 'AGI thoughts', body: 'If AI takes our jobs, can it at least take my DSA midterm first? Asking for a friend.' },
-    { when: 'idea', title: 'Smart toaster?', body: 'An AI toaster that refuses to toast if it detects you’re sad. "You need a salad, Dave."' },
-    { when: 'lore', title: 'The mascot incident', body: 'That time we "borrowed" the UBC engineering mascot at a conference. Totally legal.' }
   ]
 };

@@ -221,7 +221,7 @@
     { ic: '#', label: 'Skills map', hint: 'section', run: go('#skills') },
     { ic: '#', label: 'Live GitHub activity', hint: 'section', run: go('#github') },
     { ic: '#', label: 'Contact', hint: 'section', run: go('#contact') },
-    { ic: '↗', label: 'Open résumé', hint: 'printable', run: () => open('resume.html', '_blank') },
+    { ic: '↗', label: 'Open résumé', hint: 'pdf', run: () => open('Rishi-Bhaskara-Resume.pdf', '_blank') },
     { ic: '@', label: 'Copy email address', hint: 'action', run: copyEmail },
     { ic: '↗', label: 'GitHub profile', hint: 'link', run: () => open(D.links.github, '_blank') },
     { ic: '↗', label: 'LinkedIn', hint: 'link', run: () => open(D.links.linkedin, '_blank') },
